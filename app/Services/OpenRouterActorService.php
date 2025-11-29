@@ -2,12 +2,13 @@
 
 namespace App\Services;
 
+use App\Interfaces\AIActorServiceInterface;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use JsonException;
 use RuntimeException;
 
-class OpenRouterActorService
+class OpenRouterActorService implements AIActorServiceInterface
 {
     protected string $apiKey;
     protected string $model;

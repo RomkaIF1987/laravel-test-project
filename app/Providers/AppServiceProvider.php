@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\ActorRepository;
+use App\Interfaces\ActorRepositoryInterface;
+use App\Interfaces\AIActorServiceInterface;
 use App\Services\OpenRouterActorService;
 use Illuminate\Support\ServiceProvider;
 
@@ -20,8 +23,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        $this->app->singleton(OpenRouterActorService::class, function () {
+        $this->app->singleton(AIActorServiceInterface::class, function () {
             return new OpenRouterActorService();
+        });
+        $this->app->singleton(ActorRepositoryInterface::class, function () {
+            return new ActorRepository();
         });
     }
 }

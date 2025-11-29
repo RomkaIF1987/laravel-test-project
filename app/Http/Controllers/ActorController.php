@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreActorRequest;
-use App\Models\Actor;
-use App\Services\OpenRouterActorService;
+use App\Interfaces\ActorRepositoryInterface;
+use App\Interfaces\AIActorServiceInterface;
 use Exception;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
@@ -13,11 +13,13 @@ use Illuminate\Http\RedirectResponse;
 
 class ActorController extends Controller
 {
-    protected OpenRouterActorService $service;
+    private AIActorServiceInterface $service;
+    private ActorRepositoryInterface $actorRepository;
 
-    public function __construct(OpenRouterActorService $service)
+    public function __construct(AIActorServiceInterface $service, ActorRepositoryInterface $actorRepository)
     {
         $this->service = $service;
+        $this->actorRepository = $actorRepository;
     }
 
     /**
@@ -25,7 +27,7 @@ class ActorController extends Controller
      */
     public function index()
     {
-        $actors = Actor::query()->latest()->get();
+        $actors = $this->actorRepository->getActors();
 
         return view('actors.index', compact('actors'));
     }
@@ -50,7 +52,7 @@ class ActorController extends Controller
         try {
             $data = $this->service->extractData($params['description']);
 
-            Actor::query()->create(array_merge($params, $data));
+            $this->actorRepository->createActor($params, $data);
 
             if ($request->ajax()) {
                 return response()->json(['message' => 'Saved']);
